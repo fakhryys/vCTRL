@@ -719,8 +719,8 @@ class App(tk.Tk):
                 self._draw_joystick_preview(nx, ny)
                 
                 lt, rt = self.mapper.get_trigger_values()
-                self._lt_var.set(int(lt * 100))
-                self._rt_var.set(int(rt * 100))
+                self._lt_var.set(round(lt * 100))
+                self._rt_var.set(round(rt * 100))
             else:
                 self._pos_label.config(text=f"X: {0.0:+.3f}   Y: {0.0:+.3f}")
                 self._draw_joystick_preview(0.0, 0.0)

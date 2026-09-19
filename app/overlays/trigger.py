@@ -148,11 +148,11 @@ class TriggerOverlay:
         
         lt_width = int((bar_width - border * 2) * lt) + border
         self._lt_canvas.coords(self._lt_bar, border, border, lt_width, bar_height - border)
-        self._lt_value_canvas.itemconfig(self._lt_text, text=str(int(lt * 100)))
+        self._lt_value_canvas.itemconfig(self._lt_text, text=str(round(lt * 100)))
         
         rt_width = int((bar_width - border * 2) * rt) + border
         self._rt_canvas.coords(self._rt_bar, border, border, rt_width, bar_height - border)
-        self._rt_value_canvas.itemconfig(self._rt_text, text=str(int(rt * 100)))
+        self._rt_value_canvas.itemconfig(self._rt_text, text=str(round(rt * 100)))
     
     def is_visible(self) -> bool:
         """Check if trigger overlay is currently visible."""

@@ -6,7 +6,7 @@ a = Analysis(
     pathex=[],
     binaries=[],
     datas=[
-        ('C:\\Users\\Ri\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\site-packages\\vgamepad\\win\\vigem\\client\\x64\\*.dll', 'vgamepad\\win\\vigem\\client\\x64'),
+        ('C:\\Users\\{your_username_here}\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\site-packages\\vgamepad\\win\\vigem\\client\\x64\\*.dll', 'vgamepad\\win\\vigem\\client\\x64'),
         ('icon.ico', '.'),
     ],
     hiddenimports=[],
