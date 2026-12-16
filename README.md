@@ -94,9 +94,21 @@ Pillow>=9.0.0
 
 To build the standalone executable:
 
-```powershell
-python -m PyInstaller vCTRL.spec
-```
+1. **Update the vCTRL.spec file**:
+   - Open `vCTRL.spec` in a text editor
+   - Find the `datas` section and replace `{your_username_here}` with your actual Windows username:
+   ```python
+   datas=[  
+       ('C:\\Users\\YourActualUsername\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\site-packages\\vgamepad\\win\\vigem\\client\\x64\\*.dll', 'vgamepad\\win\\vigem\\client\\x64'),  
+       ('icon.ico', '.'),  
+   ]
+   ```
+   - **Note**: Adjust the Python version number (e.g., `pythoncore-3.14-64`) if you're using a different Python version
+
+2. **Build the executable**:
+   ```powershell
+   python -m PyInstaller vCTRL.spec
+   ```
 
 The executable will be created in the `dist/` folder.
 
@@ -112,40 +124,36 @@ The application is organized into a modular architecture:
 ```
 vCTRL/
 ├── main.py                 # Application entry point
-├── app/
-│   ├── constants.py        # Win32 constants and VK codes
-│   ├── config/            # Configuration management
-│   │   ├── manager.py     # Config file I/O
-│   │   ├── models.py      # AppConfig, HotkeyConfig, Theme dataclasses
-│   │   └── profiles.py    # Default configurations
-│   ├── controller/        # Virtual gamepad logic
-│   │   ├── mapper.py      # ControllerMapper with thread-safe operations
-│   │   └── math_utils.py  # Pure functions for stick/trigger calculations
-│   ├── input/             # Keyboard input handling
-│   │   ├── keyboard_hook.py  # Low-level Windows keyboard hook
-│   │   ├── models.py      # Hotkey dataclasses
-│   │   └── parser.py      # Hotkey string parsing
-│   ├── overlays/          # Always-on-top overlays
-│   │   ├── crosshair.py   # Crosshair overlay window
-│   │   └── trigger.py     # Trigger bars overlay window
-│   ├── system/            # System integration
-│   │   ├── paths.py       # Path resolution utilities
-│   │   └── tray.py        # System tray icon
-│   └── gui/               # User interface
-│       ├── app.py         # Main GUI coordinator (VctrlApp)
-│       ├── theme.py       # Theme configuration
-│       └── widgets/       # Reusable widget builders
-│           ├── buttons.py
-│           ├── hotkeys.py
-│           ├── joystick_canvas.py
-│           ├── settings.py
-│           ├── tabs.py
-│           └── triggers.py
-└── tests/                 # Unit tests (36 tests)
-    ├── test_config_manager.py
-    ├── test_controller_mapper.py
-    ├── test_hotkey_parser.py
-    └── test_math_utils.py
+└── app/
+    ├── constants.py        # Win32 constants and VK codes
+    ├── config/            # Configuration management
+    │   ├── manager.py     # Config file I/O
+    │   ├── models.py      # AppConfig, HotkeyConfig, Theme dataclasses
+    │   └── profiles.py    # Default configurations
+    ├── controller/        # Virtual gamepad logic
+    │   ├── mapper.py      # ControllerMapper with thread-safe operations
+    │   └── math_utils.py  # Pure functions for stick/trigger calculations
+    ├── input/             # Keyboard input handling
+    │   ├── keyboard_hook.py  # Low-level Windows keyboard hook
+    │   ├── models.py      # Hotkey dataclasses
+    │   └── parser.py      # Hotkey string parsing
+    ├── overlays/          # Always-on-top overlays
+    │   ├── crosshair.py   # Crosshair overlay window
+    │   └── trigger.py     # Trigger bars overlay window
+    ├── system/            # System integration
+    │   ├── paths.py       # Path resolution utilities
+    │   └── tray.py        # System tray icon
+    └── gui/               # User interface
+        ├── app.py         # Main GUI coordinator (VctrlApp)
+        ├── theme.py       # Theme configuration
+        └── widgets/       # Reusable widget builders
+            ├── buttons.py
+            ├── hotkeys.py
+            ├── joystick_canvas.py
+            ├── settings.py
+            ├── tabs.py
+            └── triggers.py
+
 ```
 
 ## Usage

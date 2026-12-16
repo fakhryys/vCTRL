@@ -46,7 +46,7 @@ def build_toggle_switch(parent, theme, label: str, var: tk.BooleanVar,
         
         bg_color = theme.accent if is_on else theme.background_secondary
         knob_color = "white" if is_on else theme.foreground_dim
-        knob_x = 28 if is_on else 12
+        knob_x = 32 if is_on else 12
         
         switch_canvas.create_oval(2, 2, 22, 22, fill=bg_color, outline="")
         switch_canvas.create_rectangle(12, 2, 32, 22, fill=bg_color, outline="")

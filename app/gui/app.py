@@ -95,6 +95,8 @@ class App(tk.Tk):
         
         self._crosshair_var = tk.BooleanVar(value=self.config.crosshair)
         self._trigger_overlay_var = tk.BooleanVar(value=self.config.trigger_overlay)
+        self._trigger_overlay_orientation_var = tk.StringVar(value=self.config.trigger_overlay_orientation.title())
+        self._trigger_overlay_position_var = tk.StringVar(value=self._format_position_for_display(self.config.trigger_overlay_position))
         self._sep_triggers_var = tk.BooleanVar(value=self.config.separate_triggers)
         self._reset_opposite_trigger_var = tk.BooleanVar(value=self.config.reset_opposite_trigger)
         self._run_minimized_var = tk.BooleanVar(value=self.config.run_minimized)
@@ -115,11 +117,19 @@ class App(tk.Tk):
         self._reset_opposite_row = None
         self._trig_section_separator = None
     
+    def _format_position_for_display(self, position: str) -> str:
+        """Convert position config value to display format."""
+        return position.replace("-", " ").title()
+    
+    def _format_position_for_config(self, position: str) -> str:
+        """Convert position display value to config format."""
+        return position.lower().replace(" ", "-")
+    
     def _init_window(self):
         """Initialize window properties."""
         self.title("vCTRL — Virtual Controller")
         self.resizable(False, False)
-        self.minsize(500, 100)
+        self.minsize(600, 100)
         self.configure(bg=self.theme.background)
         self._set_icon()
     
@@ -169,10 +179,12 @@ class App(tk.Tk):
             tk.Radiobutton(
                 theme_frame, text=theme_name, variable=self._theme_var, value=theme_name,
                 font=self.FONT, bg=self.theme.background, fg=self.theme.foreground,
-                selectcolor=self.theme.accent, activebackground=self.theme.background,
-                relief="flat", cursor="hand2",
+                selectcolor=self.theme.background_secondary,
+                activebackground=self.theme.background,
+                activeforeground=self.theme.foreground,
+                cursor="hand2",
                 command=self._on_theme_change
-            ).pack(side="left", padx=2)
+            ).pack(side="left", padx=4)
     
     def _build_tab_bar(self):
         """Build the tab navigation bar."""
@@ -538,8 +550,61 @@ class App(tk.Tk):
         
         build_toggle_switch(panel, self.theme, "Crosshair", self._crosshair_var,
                            self._on_crosshair_change, self._toggle_switch_drawers)
-        build_toggle_switch(panel, self.theme, "Triggers", self._trigger_overlay_var,
+        
+        # Store the triggers toggle row for later reference
+        self._triggers_toggle_row = build_toggle_switch(panel, self.theme, "Triggers", self._trigger_overlay_var,
                            self._on_trigger_overlay_change, self._toggle_switch_drawers)
+        
+        # Trigger overlay orientation selector (only shown when trigger overlay is active)
+        self._trigger_orientation_frame = tk.Frame(panel, bg=self.theme.background)
+        
+        tk.Label(self._trigger_orientation_frame, text="Triggers Orientation", font=self.FONT,
+                bg=self.theme.background, fg=self.theme.foreground,
+                width=18, anchor="w").pack(side="left")
+        
+        orientation_selector = tk.Frame(self._trigger_orientation_frame, bg=self.theme.background)
+        orientation_selector.pack(side="right")
+        
+        for orient in ["Landscape", "Portrait"]:
+            rb = tk.Radiobutton(
+                orientation_selector, text=orient,
+                variable=self._trigger_overlay_orientation_var,
+                value=orient, font=self.FONT,
+                bg=self.theme.background, fg=self.theme.foreground,
+                selectcolor=self.theme.background_secondary,
+                activebackground=self.theme.background,
+                activeforeground=self.theme.foreground,
+                cursor="hand2",
+                command=self._on_trigger_orientation_change
+            )
+            rb.pack(side="left", padx=4)
+        
+        # Trigger overlay position selector (only shown when trigger overlay is active)
+        self._trigger_position_frame = tk.Frame(panel, bg=self.theme.background)
+        
+        tk.Label(self._trigger_position_frame, text="Triggers Position", font=self.FONT,
+                bg=self.theme.background, fg=self.theme.foreground,
+                width=18, anchor="w").pack(side="left")
+        
+        position_selector = tk.Frame(self._trigger_position_frame, bg=self.theme.background)
+        position_selector.pack(side="right")
+        
+        for pos in ["Top Left", "Bottom Left", "Top Right", "Bottom Right"]:
+            rb = tk.Radiobutton(
+                position_selector, text=pos,
+                variable=self._trigger_overlay_position_var,
+                value=pos, font=self.FONT,
+                bg=self.theme.background, fg=self.theme.foreground,
+                selectcolor=self.theme.background_secondary,
+                activebackground=self.theme.background,
+                activeforeground=self.theme.foreground,
+                cursor="hand2",
+                command=self._on_trigger_position_change
+            )
+            rb.pack(side="left", padx=4)
+        
+        # Update visibility based on initial state
+        self._update_trigger_orientation_visibility()
         
         save_btn_frame = tk.Frame(panel, bg=self.theme.background)
         save_btn_frame.pack(pady=(12, 8))
@@ -636,7 +701,9 @@ class App(tk.Tk):
             self.after(100, self.crosshair.show)
         
         if self.config.trigger_overlay:
-            self.after(100, self.trigger_overlay.show)
+            orientation = self.config.trigger_overlay_orientation
+            position = self.config.trigger_overlay_position
+            self.after(100, lambda: self.trigger_overlay.show(orientation, position))
     
     def _apply_hotkeys(self):
         """Apply hotkey configuration to keyboard hook."""
@@ -817,9 +884,35 @@ class App(tk.Tk):
     def _on_trigger_overlay_change(self):
         """Handle trigger overlay toggle."""
         if self._trigger_overlay_var.get():
-            self.trigger_overlay.show()
+            orientation = self._trigger_overlay_orientation_var.get().lower()
+            position = self._format_position_for_config(self._trigger_overlay_position_var.get())
+            self.trigger_overlay.show(orientation, position)
         else:
             self.trigger_overlay.hide()
+        self._update_trigger_orientation_visibility()
+    
+    def _update_trigger_orientation_visibility(self):
+        """Show or hide trigger orientation and position selectors based on trigger overlay state."""
+        if hasattr(self, '_trigger_orientation_frame'):
+            if self._trigger_overlay_var.get():
+                # Pack after the triggers toggle row
+                self._trigger_orientation_frame.pack(fill="x", padx=16, pady=4, 
+                                                     after=self._triggers_toggle_row)
+                self._trigger_position_frame.pack(fill="x", padx=16, pady=4, 
+                                                  after=self._trigger_orientation_frame)
+            else:
+                self._trigger_orientation_frame.pack_forget()
+                self._trigger_position_frame.pack_forget()
+    
+    def _on_trigger_orientation_change(self):
+        """Handle trigger overlay orientation change."""
+        orientation = self._trigger_overlay_orientation_var.get().lower()
+        self.trigger_overlay.set_orientation(orientation)
+    
+    def _on_trigger_position_change(self):
+        """Handle trigger overlay position change."""
+        position = self._format_position_for_config(self._trigger_overlay_position_var.get())
+        self.trigger_overlay.set_position(position)
     
     def _on_show_status_change(self):
         """Handle status visibility toggle."""
@@ -1088,7 +1181,9 @@ class App(tk.Tk):
             self.crosshair.hide()
         
         if self.config.trigger_overlay:
-            self.trigger_overlay.show()
+            orientation = self.config.trigger_overlay_orientation
+            position = self.config.trigger_overlay_position
+            self.trigger_overlay.show(orientation, position)
         else:
             self.trigger_overlay.hide()
         
@@ -1104,6 +1199,8 @@ class App(tk.Tk):
         self._trigger_intensity_var.set(self.config.trigger_intensity)
         self._crosshair_var.set(self.config.crosshair)
         self._trigger_overlay_var.set(self.config.trigger_overlay)
+        self._trigger_overlay_orientation_var.set(self.config.trigger_overlay_orientation.title())
+        self._trigger_overlay_position_var.set(self._format_position_for_display(self.config.trigger_overlay_position))
         self._sep_triggers_var.set(self.config.separate_triggers)
         self._reset_opposite_trigger_var.set(self.config.reset_opposite_trigger)
         self._run_minimized_var.set(self.config.run_minimized)
@@ -1276,7 +1373,9 @@ class App(tk.Tk):
                     self.crosshair.hide()
                 
                 if self.config.trigger_overlay:
-                    self.trigger_overlay.show()
+                    orientation = self.config.trigger_overlay_orientation
+                    position = self.config.trigger_overlay_position
+                    self.trigger_overlay.show(orientation, position)
                 else:
                     self.trigger_overlay.hide()
                 
@@ -1330,6 +1429,8 @@ class App(tk.Tk):
         self.config.trigger_intensity = self._trigger_intensity_var.get()
         self.config.crosshair = self._crosshair_var.get()
         self.config.trigger_overlay = self._trigger_overlay_var.get()
+        self.config.trigger_overlay_orientation = self._trigger_overlay_orientation_var.get().lower()
+        self.config.trigger_overlay_position = self._format_position_for_config(self._trigger_overlay_position_var.get())
         self.config.separate_triggers = self._sep_triggers_var.get()
         self.config.reset_opposite_trigger = self._reset_opposite_trigger_var.get()
         self.config.run_minimized = self._run_minimized_var.get()

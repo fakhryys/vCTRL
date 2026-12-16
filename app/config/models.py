@@ -29,6 +29,8 @@ class AppConfig:
     theme: str = "light"
     crosshair: bool = False
     trigger_overlay: bool = False
+    trigger_overlay_orientation: str = "landscape"
+    trigger_overlay_position: str = "top-left"
     separate_triggers: bool = False
     reset_opposite_trigger: bool = False
     run_minimized: bool = False
@@ -59,3 +61,9 @@ class AppConfig:
         
         if self.theme not in ("dark", "light"):
             self.theme = "light"
+        
+        if self.trigger_overlay_orientation not in ("landscape", "portrait"):
+            self.trigger_overlay_orientation = "landscape"
+        
+        if self.trigger_overlay_position not in ("top-left", "bottom-left", "top-right", "bottom-right"):
+            self.trigger_overlay_position = "top-left"

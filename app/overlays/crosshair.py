@@ -45,11 +45,16 @@ class CrosshairOverlay:
         
         canvas.create_oval(2, 2, size - 2, size - 2, fill="white", outline="")
         
+        self._window.update_idletasks()
+        
         try:
-            hwnd = ctypes.windll.user32.GetParent(self._window.winfo_id())
-            styles = ctypes.windll.user32.GetWindowLongW(hwnd, GWL_EXSTYLE)
-            styles = styles | WS_EX_LAYERED | WS_EX_TRANSPARENT
-            ctypes.windll.user32.SetWindowLongW(hwnd, GWL_EXSTYLE, styles)
+            hwnd = ctypes.windll.user32.FindWindowW(None, "Crosshair overlay")
+            if hwnd:
+                styles = ctypes.windll.user32.GetWindowLongW(hwnd, GWL_EXSTYLE)
+                styles = styles | WS_EX_LAYERED | WS_EX_TRANSPARENT
+                ctypes.windll.user32.SetWindowLongW(hwnd, GWL_EXSTYLE, styles)
+            else:
+                logger.warning("Could not find crosshair window handle")
         except Exception as e:
             logger.error(f"Failed to make crosshair click-through: {e}")
     
