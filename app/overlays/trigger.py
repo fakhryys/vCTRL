@@ -170,7 +170,7 @@ class TriggerOverlay:
         spacing = 12
         margin = 20
         total_width = (label_width * 2) + (bar_width * 2) + spacing
-        total_height = bar_height + value_height
+        total_height = value_height + bar_height + label_width  # value, bar, and label
         
         # Calculate position based on setting
         screen_width = ctypes.windll.user32.GetSystemMetrics(0)
@@ -188,6 +188,9 @@ class TriggerOverlay:
         self._window.geometry(f"{total_width}x{total_height}+{x}+{y}")
         self._window.config(bg="black")
         
+        # Determine if position is at top or bottom
+        is_top_position = position in ("top-left", "top-right")
+        
         main_frame = tk.Frame(self._window, bg="black")
         main_frame.pack()
         
@@ -195,14 +198,26 @@ class TriggerOverlay:
         lt_column = tk.Frame(main_frame, bg="black")
         lt_column.pack(side="left", padx=(0, spacing))
         
-        lt_label_canvas = tk.Canvas(lt_column, width=label_width, height=value_height,
-                                    bg="black", highlightthickness=0)
-        lt_label_canvas.pack()
-        lt_label_canvas.create_text(
-            label_width // 2, value_height // 2, text="LT",
-            fill="white", anchor="center", font=("Arial", 11, "bold")
-        )
+        if is_top_position:
+            # Top position: Label -> Bar -> Value
+            lt_label_canvas = tk.Canvas(lt_column, width=label_width, height=value_height,
+                                        bg="black", highlightthickness=0)
+            lt_label_canvas.pack()
+            lt_label_canvas.create_text(
+                label_width // 2, value_height // 2, text="LT",
+                fill="white", anchor="center", font=("Arial", 11, "bold")
+            )
+        else:
+            # Bottom position: Value at top
+            self._lt_value_canvas = tk.Canvas(lt_column, width=label_width, height=value_height,
+                                             bg="black", highlightthickness=0)
+            self._lt_value_canvas.pack()
+            self._lt_text = self._lt_value_canvas.create_text(
+                label_width // 2, value_height // 2, text="0",
+                fill="white", anchor="center", font=("Arial", 11, "bold")
+            )
         
+        # Bar in middle (always)
         self._lt_canvas = tk.Canvas(lt_column, width=bar_width, height=bar_height,
                                     bg="black", highlightthickness=0)
         self._lt_canvas.pack()
@@ -215,26 +230,49 @@ class TriggerOverlay:
             2, bar_height - 2, bar_width - 2, bar_height - 2, fill="white", outline=""
         )
         
-        self._lt_value_canvas = tk.Canvas(lt_column, width=label_width, height=value_height,
-                                         bg="black", highlightthickness=0)
-        self._lt_value_canvas.pack()
-        self._lt_text = self._lt_value_canvas.create_text(
-            label_width // 2, value_height // 2, text="0",
-            fill="white", anchor="center", font=("Arial", 11, "bold")
-        )
+        if is_top_position:
+            # Top position: Value at bottom
+            self._lt_value_canvas = tk.Canvas(lt_column, width=label_width, height=value_height,
+                                             bg="black", highlightthickness=0)
+            self._lt_value_canvas.pack()
+            self._lt_text = self._lt_value_canvas.create_text(
+                label_width // 2, value_height // 2, text="0",
+                fill="white", anchor="center", font=("Arial", 11, "bold")
+            )
+        else:
+            # Bottom position: Label at bottom
+            lt_label_canvas = tk.Canvas(lt_column, width=label_width, height=value_height,
+                                        bg="black", highlightthickness=0)
+            lt_label_canvas.pack()
+            lt_label_canvas.create_text(
+                label_width // 2, value_height // 2, text="LT",
+                fill="white", anchor="center", font=("Arial", 11, "bold")
+            )
         
         # RT column
         rt_column = tk.Frame(main_frame, bg="black")
         rt_column.pack(side="left")
         
-        rt_label_canvas = tk.Canvas(rt_column, width=label_width, height=value_height,
-                                    bg="black", highlightthickness=0)
-        rt_label_canvas.pack()
-        rt_label_canvas.create_text(
-            label_width // 2, value_height // 2, text="RT",
-            fill="white", anchor="center", font=("Arial", 11, "bold")
-        )
+        if is_top_position:
+            # Top position: Label -> Bar -> Value
+            rt_label_canvas = tk.Canvas(rt_column, width=label_width, height=value_height,
+                                        bg="black", highlightthickness=0)
+            rt_label_canvas.pack()
+            rt_label_canvas.create_text(
+                label_width // 2, value_height // 2, text="RT",
+                fill="white", anchor="center", font=("Arial", 11, "bold")
+            )
+        else:
+            # Bottom position: Value at top
+            self._rt_value_canvas = tk.Canvas(rt_column, width=label_width, height=value_height,
+                                             bg="black", highlightthickness=0)
+            self._rt_value_canvas.pack()
+            self._rt_text = self._rt_value_canvas.create_text(
+                label_width // 2, value_height // 2, text="0",
+                fill="white", anchor="center", font=("Arial", 11, "bold")
+            )
         
+        # Bar in middle (always)
         self._rt_canvas = tk.Canvas(rt_column, width=bar_width, height=bar_height,
                                     bg="black", highlightthickness=0)
         self._rt_canvas.pack()
@@ -247,13 +285,24 @@ class TriggerOverlay:
             2, bar_height - 2, bar_width - 2, bar_height - 2, fill="white", outline=""
         )
         
-        self._rt_value_canvas = tk.Canvas(rt_column, width=label_width, height=value_height,
-                                         bg="black", highlightthickness=0)
-        self._rt_value_canvas.pack()
-        self._rt_text = self._rt_value_canvas.create_text(
-            label_width // 2, value_height // 2, text="0",
-            fill="white", anchor="center", font=("Arial", 11, "bold")
-        )
+        if is_top_position:
+            # Top position: Value at bottom
+            self._rt_value_canvas = tk.Canvas(rt_column, width=label_width, height=value_height,
+                                             bg="black", highlightthickness=0)
+            self._rt_value_canvas.pack()
+            self._rt_text = self._rt_value_canvas.create_text(
+                label_width // 2, value_height // 2, text="0",
+                fill="white", anchor="center", font=("Arial", 11, "bold")
+            )
+        else:
+            # Bottom position: Label at bottom
+            rt_label_canvas = tk.Canvas(rt_column, width=label_width, height=value_height,
+                                        bg="black", highlightthickness=0)
+            rt_label_canvas.pack()
+            rt_label_canvas.create_text(
+                label_width // 2, value_height // 2, text="RT",
+                fill="white", anchor="center", font=("Arial", 11, "bold")
+            )
     
     def hide(self):
         """Hide the trigger overlay."""
